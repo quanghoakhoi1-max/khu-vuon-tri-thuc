@@ -1,0 +1,248 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Khu vườn tri thức - Công nghệ 4</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f0f8f1;color:#21432f}
+header{background:linear-gradient(130deg,#145c38,#36a66b);color:white;text-align:center;padding:30px 15px}
+header h1{font-size:clamp(25px,5vw,42px);margin:8px}
+header p{margin:8px}
+main{max-width:850px;margin:22px auto;padding:0 14px}
+.card{background:white;border-radius:20px;padding:22px;margin:15px 0;box-shadow:0 5px 18px #174a2815}
+button{border:0;border-radius:12px;padding:13px 17px;font-size:16px;font-weight:bold;cursor:pointer}
+button:disabled{cursor:default}
+.primary{background:#16804d;color:white}
+.secondary{background:#e8f5eb;color:#17613d}
+.lesson-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:18px}
+.lesson{background:#f1f8f2;border:1px solid #cfe5d4;color:#245638;text-align:left;min-height:75px}
+.lesson:hover,.option:hover{border-color:#3aab6b;background:#eaf7ed}
+.option{display:block;width:100%;text-align:left;background:#f7faf7;border:2px solid #e1ebe3;color:#244832;margin:9px 0}
+.option.correct{background:#ddf6e5;border-color:#16804d}
+.option.wrong{background:#fff0ef;border-color:#d65a5a}
+.bar{height:10px;background:#e6eee8;border-radius:20px;overflow:hidden;margin:12px 0}
+.bar div{height:100%;background:#25a363;width:0}
+.muted{color:#6b8272;font-size:14px}
+.hidden{display:none!important}
+.feedback{padding:14px;border-radius:12px;margin-top:15px;line-height:1.5}
+.good{background:#e5f7eb;color:#175b34}
+.bad{background:#fff0ef;color:#8f2929}
+.actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;margin-top:18px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stat{background:#f0f8f1;border-radius:12px;padding:12px}
+.stat strong{display:block;font-size:25px}
+.review{padding:13px;border-radius:12px;margin:10px 0;background:#f4f8f4;line-height:1.5}
+footer{text-align:center;color:#69816f;font-size:13px;padding:20px}
+</style>
+</head>
+<body>
+<header>
+<div style="font-size:42px">🌻🌿🪴</div>
+<h1>KHU VƯỜN TRI THỨC</h1>
+<h2>ÔN TẬP CÔNG NGHỆ LỚP 4</h2>
+<p>Học vui – Nhớ lâu – Chăm cây tốt</p>
+</header>
+<main>
+<section id="home" class="card">
+<h2>🌼 Chọn hành trình học tập</h2>
+<p class="muted">Chọn một bài để luyện tập hoặc thử sức với toàn bộ câu hỏi.</p>
+<button class="primary" style="width:100%" onclick="start(null)">🌟 ÔN TẬP TỔNG HỢP</button>
+<div class="lesson-grid" id="lessons"></div>
+<p class="muted" style="text-align:center;margin-top:18px">📚 6 bài học · Trắc nghiệm 4 lựa chọn · Chấm điểm tự động</p>
+</section>
+
+<section id="quiz" class="card hidden">
+<div class="actions">
+<button class="secondary" onclick="goHome()">← Trang chủ</button>
+<span id="mode" class="muted"></span>
+</div>
+<div class="actions">
+<strong id="counter">Câu 1</strong>
+<strong id="scoreNow">Điểm: 0</strong>
+</div>
+<div class="bar"><div id="progress"></div></div>
+<p class="muted" id="lessonName"></p>
+<h2 id="question"></h2>
+<div id="options"></div>
+<div id="feedback" class="feedback hidden"></div>
+<div class="actions">
+<button id="next" class="primary hidden" onclick="nextQuestion()">Câu tiếp theo →</button>
+</div>
+</section>
+
+<section id="result" class="card hidden">
+<div style="text-align:center">
+<div id="medal" style="font-size:65px">🏆</div>
+<h2 id="resultTitle">Hoàn thành!</h2>
+<p id="resultText" class="muted"></p>
+<div style="font-size:48px;color:#16804d;font-weight:bold"><span id="finalScore">0</span> điểm</div>
+</div>
+<div class="stats">
+<div class="stat"><strong id="right">0</strong>Đúng</div>
+<div class="stat"><strong id="wrong">0</strong>Chưa đúng</div>
+<div class="stat"><strong id="percent">0%</strong>Tỉ lệ đúng</div>
+</div>
+<h3>📖 Xem lại câu trả lời</h3>
+<div id="review"></div>
+<div class="actions">
+<button class="primary" onclick="start(lastLesson)">🔄 Làm lại</button>
+<button class="secondary" onclick="goHome()">🏡 Trang chủ</button>
+</div>
+</section>
+</main>
+<footer>🌱 Chăm sóc cây xanh – Góp phần làm đẹp cuộc sống 🌱</footer>
+
+<script>
+// NGÂN HÀNG CÂU HỎI: Có thể chỉnh sửa nội dung tại đây.
+const lessonNames=[
+"Bài 1. Lợi ích của hoa, cây cảnh đối với đời sống",
+"Bài 2. Một số loại hoa, cây cảnh phổ biến",
+"Bài 3. Vật liệu và dụng cụ trồng hoa, cây cảnh trong chậu",
+"Bài 4. Gieo hạt hoa, cây cảnh trong chậu",
+"Bài 5. Trồng hoa, cây cảnh trong chậu",
+"Bài 6. Chăm sóc hoa, cây cảnh trong chậu"
+];
+
+// Mỗi câu gồm: bài (0-5), câu hỏi, 4 phương án, chỉ số đáp án đúng, giải thích.
+const bank=[
+[0,"Lợi ích của hoa, cây cảnh đối với đời sống là gì?",["Trang trí nhà ở, trường học, nơi làm việc","Mang lại không gian xanh mát, màu sắc và hương thơm","Giúp con người gần gũi với thiên nhiên","Tất cả các đáp án trên đều đúng"],3,"Hoa và cây cảnh làm đẹp không gian và giúp con người gần gũi thiên nhiên."],
+[0,"Hoa và cây cảnh có thể trang trí ở đâu?",["Trường học","Công viên","Đường phố","Tất cả các đáp án trên"],3,"Hoa và cây cảnh có thể trang trí ở nhiều không gian."],
+[0,"Trong quá trình quang hợp, cây lấy khí nào từ không khí?",["Hiđrô","Carbon dioxide","Heli","Khí độc"],1,"Cây sử dụng khí carbon dioxide trong quá trình quang hợp."],
+[0,"Quang hợp tạo ra khí nào?",["Hiđrô","Carbon dioxide","Khí độc","Oxygen"],3,"Quang hợp tạo ra khí oxygen."],
+[0,"Khí oxygen cần thiết cho hoạt động nào?",["Hô hấp","Tiêu hoá","Ngủ","Vận động tay"],0,"Oxygen cần thiết cho hoạt động hô hấp."],
+[1,"Đâu là tên một loài hoa?",["Hoa tay","Hoa mỹ","Hoa mắt","Hoa hồng"],3,"Hoa hồng là một loài hoa phổ biến."],
+[1,"Hoa gì nở giữa mùa hè, trong đầm thơm mát, lá xoè che ô?",["Hoa sen","Hoa hồng","Hoa lan","Hoa ly"],0,"Câu đố mô tả hoa sen."],
+[1,"Loài hoa nào thường gắn với Tết ở miền Nam?",["Hoa đào","Hoa mai","Hoa cúc","Hoa sen"],1,"Hoa mai thường gắn với dịp Tết ở miền Nam."],
+[1,"Loài cây nào có lá biến đổi thành gai?",["Cây bàng","Cây sung","Cây si","Cây xương rồng"],3,"Xương rồng có lá biến đổi thành gai."],
+[1,"Loài hoa nào có thân cành thường có gai?",["Hoa thiên lý","Hoa cúc","Hoa hồng","Hoa lan"],2,"Hoa hồng thường có gai trên thân cành."],
+[2,"Chậu trồng hoa, cây cảnh có thể làm từ chất liệu nào?",["Nhựa","Gốm, sứ","Xi măng","Tất cả các đáp án trên"],3,"Chậu cây có thể được làm từ nhiều chất liệu."],
+[2,"Chất liệu nào nhẹ trong các chất liệu sau?",["Nhựa","Gốm sứ","Xi măng","Không có đáp án"],0,"Chậu nhựa thường nhẹ hơn chậu gốm sứ và xi măng."],
+[2,"Chậu trồng hoa, cây cảnh có màu sắc như thế nào?",["Chỉ màu hồng","Chỉ màu xanh","Chỉ màu trắng","Nhiều màu sắc"],3,"Chậu cây có nhiều màu sắc khác nhau."],
+[2,"Xẻng nhỏ có thể dùng để làm gì?",["Trộn, xúc đất","Đào lỗ, đào nhổ cây","Xới đất","Các công việc trên"],3,"Xẻng nhỏ hỗ trợ nhiều công việc làm vườn."],
+[2,"Dụng cụ nào dùng để cắt tỉa cây cảnh?",["Kìm bấm cành","Kéo cắt tỉa cây cảnh","Cào đất","Xẻng"],1,"Kéo cắt tỉa dùng để cắt tỉa cây."],
+[2,"Găng tay làm vườn có tác dụng gì?",["Bảo vệ tay khỏi đất bẩn","Hạn chế tiếp xúc với một số hoá chất","Hạn chế tổn thương","Tất cả các đáp án trên"],3,"Găng tay giúp bảo vệ đôi tay khi làm vườn."],
+[2,"Sau khi sử dụng dụng cụ làm vườn cần làm gì?",["Vệ sinh dụng cụ","Cất dụng cụ gọn gàng","Dọn dẹp khu vực làm việc","Tất cả các đáp án trên"],3,"Cần vệ sinh và cất dụng cụ sau khi sử dụng."],
+[3,"Theo tài liệu, có mấy bước gieo hạt hoa, cây cảnh trong chậu?",["4","5","6","7"],0,"Tài liệu ôn tập nêu 4 bước gieo hạt."],
+[3,"Trước khi gieo hạt cần làm gì?",["Cho giá thể vào chậu","Gieo hạt","Chuẩn bị vật liệu, vật dụng, dụng cụ","Tưới nước"],2,"Cần chuẩn bị đầy đủ trước khi thực hiện."],
+[3,"Cần chuẩn bị những gì để gieo hạt?",["Hạt giống","Chậu","Giá thể phù hợp","Tất cả các đáp án trên"],3,"Hạt giống, chậu và giá thể là những thứ cần chuẩn bị."],
+[3,"Nên chọn hạt giống ở đâu?",["Cửa hàng bán đồ ăn","Nơi uy tín, nguồn gốc rõ ràng","Cửa hàng quần áo","Nơi không rõ nguồn gốc"],1,"Nên chọn hạt giống có nguồn gốc rõ ràng."],
+[3,"Khi gieo hạt cần chú ý điều gì?",["An toàn lao động","Vệ sinh môi trường","Thu dọn dụng cụ sau khi làm","Tất cả các đáp án trên"],3,"Cần đảm bảo an toàn và vệ sinh khi thực hành."],
+[4,"Theo tài liệu, có mấy bước trồng hoa, cây cảnh trong chậu?",["5","6","7","8"],0,"Tài liệu ôn tập nêu 5 bước trồng cây trong chậu."],
+[4,"Trước khi trồng cây cần làm gì?",["Cho giá thể vào chậu","Gieo hạt","Chuẩn bị vật liệu, vật dụng, dụng cụ","Tưới nước"],2,"Cần chuẩn bị trước khi trồng cây."],
+[4,"Nên chọn cây giống ở đâu?",["Cửa hàng bán đồ ăn","Nơi uy tín, nguồn gốc rõ ràng","Cửa hàng quần áo","Nơi không rõ nguồn gốc"],1,"Nên chọn cây giống từ nơi uy tín."],
+[4,"Sau khi trồng cây, nên tưới nước như thế nào?",["Tưới thật mạnh","Tưới liên tục thật nhiều","Tưới nhẹ quanh gốc để làm ẩm giá thể","Không bao giờ tưới"],2,"Tưới nhẹ quanh gốc để làm ẩm giá thể."],
+[4,"Tiêu chí đánh giá cây sau khi trồng là gì?",["Giá thể cách miệng chậu từ 2 đến 5 cm","Cây đứng thẳng, chắc chắn","Giá thể đủ ẩm","Tất cả các đáp án trên"],3,"Các tiêu chí gồm vị trí giá thể, độ chắc chắn và độ ẩm."],
+[5,"Hoa, cây cảnh cần gì để quang hợp?",["Ánh sáng","Bóng tối","Gió mạnh","Tiếng động"],0,"Ánh sáng cần thiết cho quá trình quang hợp."],
+[5,"Cây có thể như thế nào khi thiếu ánh sáng?",["Yếu, vươn dài, dễ đổ","Luôn khoẻ mạnh","Luôn ra hoa","Không thay đổi"],0,"Thiếu ánh sáng có thể khiến cây yếu và vươn dài."],
+[5,"Lá cây có thể như thế nào khi thiếu ánh sáng?",["Luôn đỏ","Luôn xanh đậm","Nhạt màu hoặc vàng úa","Toả hương thơm"],2,"Lá cây có thể nhạt màu hoặc vàng úa."],
+[5,"Việc làm nào ảnh hưởng không tốt đến cây?",["Tưới nước phù hợp","Ngắt lá, bẻ cành","Cung cấp đủ ánh sáng","Chăm sóc cây"],1,"Ngắt lá, bẻ cành không đúng cách có thể gây hại cho cây."],
+[5,"Công việc nào giúp chăm sóc hoa, cây cảnh?",["Vệ sinh lá cây","Bắt sâu cho cây","Cắt tỉa hoa đã tàn","Tất cả các đáp án trên"],3,"Đây là những công việc chăm sóc cây thường gặp."]
+];
+
+let questions=[],index=0,score=0,answers=[],lastLesson=null;
+let soundOn=true,audioContext=null;
+const $=id=>document.getElementById(id);
+function show(id){["home","quiz","result"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+function shuffle(arr){let a=arr.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function beep(ok){
+ if(!soundOn)return;
+ try{
+  audioContext=audioContext||new(window.AudioContext||window.webkitAudioContext)();
+  if(audioContext.state==="suspended")audioContext.resume();
+  let o=audioContext.createOscillator(),g=audioContext.createGain();
+  o.connect(g);g.connect(audioContext.destination);
+  o.frequency.value=ok?660:220;g.gain.value=.06;
+  o.start();o.stop(audioContext.currentTime+.2);
+ }catch(e){}
+}
+function start(lesson){
+ lastLesson=lesson;
+ questions=shuffle(bank.filter(q=>lesson===null||q[0]===lesson));
+ index=0;score=0;answers=[];
+ $("mode").textContent=lesson===null?"Ôn tập tổng hợp":"Ôn tập bài "+(lesson+1);
+ show("quiz");render();
+}
+function render(){
+ let q=questions[index];
+ $("counter").textContent="Câu "+(index+1)+"/"+questions.length;
+ $("scoreNow").textContent="Điểm: "+score;
+ $("progress").style.width=(index/questions.length*100)+"%";
+ $("lessonName").textContent=lessonNames[q[0]];
+ $("question").textContent=q[1];
+ $("feedback").className="feedback hidden";
+ $("next").classList.add("hidden");
+ let box=$("options");box.innerHTML="";
+ q[2].forEach((text,i)=>{
+  let b=document.createElement("button");
+  b.className="option";
+  b.innerHTML="<strong>"+String.fromCharCode(65+i)+". </strong>"+text;
+  b.onclick=()=>choose(i);
+  box.appendChild(b);
+ });
+}
+function choose(n){
+ if(answers[index])return;
+ let q=questions[index],correct=n===q[3];
+ answers[index]={chosen:n,correct};
+ if(correct)score+=10;
+ beep(correct);
+ [...$("options").children].forEach((b,i)=>{
+  b.disabled=true;
+  if(i===q[3])b.classList.add("correct");
+  if(i===n&&!correct)b.classList.add("wrong");
+ });
+ let f=$("feedback");
+ f.className="feedback "+(correct?"good":"bad");
+ f.innerHTML="<strong>"+(correct?"🎉 Chính xác! +10 điểm":"💪 Chưa chính xác!")+"</strong><br>"+
+ (correct?"Em đã chọn đúng đáp án.":"Đáp án đúng: "+String.fromCharCode(65+q[3])+". "+q[2][q[3]])+
+ "<br>"+q[4];
+ $("scoreNow").textContent="Điểm: "+score;
+ $("next").classList.remove("hidden");
+ $("next").textContent=index===questions.length-1?"Xem kết quả 🏆":"Câu tiếp theo →";
+}
+function nextQuestion(){
+ if(!answers[index])return;
+ if(index<questions.length-1){index++;render()}else finish();
+}
+function finish(){
+ show("result");
+ let right=answers.filter(a=>a.correct).length;
+ let wrong=questions.length-right;
+ let percent=Math.round(right/questions.length*100);
+ $("finalScore").textContent=score;
+ $("right").textContent=right;
+ $("wrong").textContent=wrong;
+ $("percent").textContent=percent+"%";
+ $("medal").textContent=percent>=80?"🏆":percent>=50?"🌟":"🌱";
+ $("resultTitle").textContent=percent>=80?"Xuất sắc!":percent>=50?"Làm tốt lắm!":"Cố gắng thêm nhé!";
+ $("resultText").textContent="Em đã hoàn thành "+questions.length+" câu hỏi.";
+ let review=$("review");review.innerHTML="";
+ questions.forEach((q,i)=>{
+  let a=answers[i],d=document.createElement("div");
+  d.className="review";
+  d.style.borderLeft="5px solid "+(a.correct?"#23975b":"#d65a5a");
+  d.innerHTML="<strong>Câu "+(i+1)+": "+q[1]+"</strong><br>"+
+  (a.correct?"✅ Đúng. ":"❌ Chưa đúng. ")+"Em chọn: "+String.fromCharCode(65+a.chosen)+". "+q[2][a.chosen]+
+  (a.correct?"":"<br><strong>Đáp án đúng: "+String.fromCharCode(65+q[3])+". "+q[2][q[3]]+"</strong>")+
+  "<br><span class='muted'>"+q[4]+"</span>";
+  review.appendChild(d);
+ });
+}
+function goHome(){show("home")}
+function makeLessons(){
+ let icons=["🌺","🌷","🧤","🌱","🪴","🌞"];
+ lessonNames.forEach((name,i)=>{
+  let b=document.createElement("button");
+  b.className="lesson";
+  b.textContent=icons[i]+"  "+name;
+  b.onclick=()=>start(i);
+  $("lessons").appendChild(b);
+ });
+}
+makeLessons();
+</script>
+</body>
+</html>
